@@ -21,8 +21,9 @@ background-color: red;
 margin-top: -5px!important;
 color: white !important;
 }
-.e-menu-wrapper ul .e-menu-item .e-caret, .e-menu-container ul .e-menu-item .e-caret {
-visibility: collapse !important;
+.db-menu-container .e-menu-wrapper > ul > .e-menu-item > .e-caret,
+.db-menu-container .e-menu-container > ul > .e-menu-item > .e-caret {
+  display: none !important;
 }
 
 .image-pattern-style,.image-pattern-style2 {
@@ -262,9 +263,113 @@ border-width: 2px;
     content: none;
   }
 }
-/* Hide the promotion text */
-@media (max-width: 470px) {
+/* Hide the promotion text in mobile view and preserve the File/View menus. */
+@media (max-width: 768px) {
   .promotion-text {
     display: none;
+  }
+
+  .db-menu-container {
+    display: block !important;
+    width: 100%;
+    box-sizing: border-box;
+    overflow: visible;
+  }
+
+  .db-main-menu {
+    width: auto;
+    max-width: 100%;
+    overflow: visible;
+  }
+
+  .db-main-menu .e-menu-wrapper,
+  .db-main-menu .e-menu-parent {
+    width: auto;
+    overflow: visible;
+  }
+
+  .db-main-menu .e-menu-parent {
+    display: flex;
+    flex-wrap: nowrap;
+  }
+
+  .db-main-menu .e-menu-item {
+    flex: 0 0 auto;
+  }
+  /* Remove the persistent dashed outline after a mobile tap. */
+.db-main-menu .e-menu-wrapper > ul > .e-menu-item:focus:not(:focus-visible),
+.db-main-menu .e-menu-wrapper > ul > .e-menu-item.e-focused:not(:focus-visible),
+.db-main-menu .e-menu-wrapper > ul > .e-menu-item > a:focus:not(:focus-visible),
+.db-main-menu .e-menu-wrapper > ul > .e-menu-item > span:focus:not(:focus-visible) {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Retain a clean keyboard-focus indicator for accessibility. */
+.db-main-menu .e-menu-wrapper > ul > .e-menu-item:focus-visible,
+.db-main-menu .e-menu-wrapper > ul > .e-menu-item > a:focus-visible,
+.db-main-menu .e-menu-wrapper > ul > .e-menu-item > span:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.8);
+  outline-offset: -2px;
+  box-shadow: none !important;
+}
+.db-main-menu .e-menu-wrapper > ul > .e-menu-item.e-focused {
+  outline: none !important;
+  box-shadow: none !important;
+}
+}
+
+@media (max-width: 768px) {
+  .db-toolbar-editor {
+    position: relative;
+    padding: 10px;
+  }
+
+  /* Reserve space for the Properties toggle button. */
+  .db-toolbar-container {
+    float: left;
+    width: calc(100% - 48px) !important;
+  }
+
+    /* Keep the Properties button outside the toolbar scroll area. */
+  .mobile-property-toggle {
+    position: absolute;
+    top: 10px;
+    right: 8px;
+    z-index: 3;
+  }
+
+  /* Ensure both toolbar scroll buttons receive clicks. */
+  #toolbarEditor .e-hscroll-bar,
+  #toolbarEditor .e-scroll-nav {
+    pointer-events: auto !important;
+  }
+
+  #toolbarEditor .e-scroll-nav {
+    z-index: 2;
+  }
+  
+  .footer {
+    box-sizing: border-box;
+    padding: 8px 12px;
+  }
+
+  .footer-container {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .footer-content {
+    min-width: 0;
+    gap: 8px;
+  }
+
+  .footer-content .title {
+    min-width: 0;
+  }
+
+  .footer-content .title span {
+    font-size: 14px;
   }
 }

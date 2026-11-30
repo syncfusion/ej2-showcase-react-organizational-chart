@@ -302,6 +302,8 @@ let getViewItems = [
     ]
   }
 ];
+// Returns the complete application menu.
+const menuItems = [...getFileMenuItems, ...getViewItems];
 // Export image formats.
 let fileFormats = [
   { text: 'JPG', value: 'JPG' }, { text: 'PNG', value: 'PNG' },
@@ -438,21 +440,146 @@ function getShortCutKey(menuItem) {
 class App extends React.Component {
   constructor(props) {
     super(props);
+
+    this.state = {
+      isMobileView: window.innerWidth <= 768,
+      isPropertyPanelOpen: window.innerWidth > 768
+    };
+
     menuClick = this.menuClick.bind(this);
     uploadChange = this.onDiagramFileSelected.bind(this);
     this.onDiagramFileSelected =
       this.onDiagramFileSelected.bind(this);
     tooledit = UtilityMethods.prototype.toolbarClick.bind(this);
-    insertOrRemovePicture = UtilityMethods.prototype.insertOrRemovePicture.bind(this);
-    modifyNodeTemplate = UtilityMethods.prototype.modifyNodeTemplate.bind(this);
-    this.onPictureSelected = this.onPictureSelected.bind(this);
+    insertOrRemovePicture =
+      UtilityMethods.prototype.insertOrRemovePicture.bind(this);
+    modifyNodeTemplate =
+      UtilityMethods.prototype.modifyNodeTemplate.bind(this);
+
     this.dialogAnimationSettings = { effect: 'None' };
     this.dglTarget = document.body;
+
     this.path = {
-      saveUrl: 'https://services.syncfusion.com/react/production/api/FileUploader/Save',
-      removeUrl: 'https://services.syncfusion.com/react/production/api/FileUploader/Remove'
+      saveUrl:
+        'https://services.syncfusion.com/react/production/api/FileUploader/Save',
+      removeUrl:
+        'https://services.syncfusion.com/react/production/api/FileUploader/Remove'
     };
   }
+  componentDidMount() {
+    window.addEventListener('resize', this.handleWindowResize);
+
+    this.refreshToolbar();
+    
+    const diagramContainer = document.querySelector(
+      '.db-diagram-container'
+    );
+
+    if (diagramContainer && window.ResizeObserver) {
+      this.diagramResizeObserver = new ResizeObserver(() => {
+        if (!diagramInstance) {
+          return;
+        }
+
+        window.requestAnimationFrame(() => {
+          diagramInstance.updateViewPort();
+        });
+      });
+
+      this.diagramResizeObserver.observe(diagramContainer);
+    }
+  }
+
+  componentWillUnmount() {
+    window.removeEventListener('resize', this.handleWindowResize);
+  }
+
+  refreshToolbar = () => {
+    window.requestAnimationFrame(() => {
+      if (toolbarEditor) {
+        toolbarEditor.refreshOverflow();
+      }
+    });
+  };
+
+  handleWindowResize = () => {
+    const isMobileView = window.innerWidth <= 768;
+
+    this.setState(
+      (previousState) => ({
+        isMobileView,
+        isPropertyPanelOpen:
+          isMobileView && !previousState.isMobileView
+            ? false
+            : !isMobileView
+              ? true
+              : previousState.isPropertyPanelOpen
+      }),
+      () => {
+        this.refreshToolbar();
+        this.refreshDiagram();
+      }
+    );
+  };
+
+  togglePropertyPanel = () => {
+    this.setState(
+      (previousState) => ({
+        isPropertyPanelOpen: !previousState.isPropertyPanelOpen
+      }),
+      this.refreshDiagram
+    );
+  };
+
+  closePropertyPanel = () => {
+    this.setState(
+      {
+        isPropertyPanelOpen: false
+      },
+      this.refreshDiagram
+    );
+  };
+
+  refreshDiagram = () => {
+    if (this.diagramRefreshFrame) {
+      window.cancelAnimationFrame(this.diagramRefreshFrame);
+    }
+
+    this.diagramRefreshFrame = window.requestAnimationFrame(() => {
+      this.diagramRefreshFrame = window.requestAnimationFrame(() => {
+        if (
+          !diagramInstance ||
+          diagramInstance.isDestroyed ||
+          !diagramInstance.element
+        ) {
+          this.diagramRefreshFrame = null;
+          return;
+        }
+
+        // Recalculate the viewport after the responsive layout is completed.
+        diagramInstance.updateViewPort();
+
+        // Fit the complete organizational chart inside the available area.
+        diagramInstance.fitToPage({
+          mode: 'Page',
+          region: 'Content',
+          canZoomIn: true,
+          canZoomOut: true,
+          margin: {
+            left: 20,
+            right: 20,
+            top: 20,
+            bottom: 20
+          }
+        });
+
+        // Synchronize the rulers and viewport with the final zoom.
+        diagramInstance.updateViewPort();
+
+        this.diagramRefreshFrame = null;
+      });
+    });
+  };
   getNodeTemplate(obj) {
     let content = new StackPanel();
     content.id = obj.id + '_outerstack';
@@ -1124,9 +1251,8 @@ class App extends React.Component {
             <span id='diagramreport' className="db-diagram-name db-save-text" />
           </div>
           <div className='db-menu-container' style={{display: 'flex', justifyContent: 'space-between'}}>
-            <div>
-              <MenuComponent id="btnFileMenu" cssclass={"e-caret-hide"} content="File" items={getFileMenuItems} select={this.menuClick} beforeItemRender={this.beforeItemRender.bind(this)} />
-              <MenuComponent id="btnViewMenu" cssclass={"e-caret-hide"} content="View" items={getViewItems} select={this.menuClick} />
+            <div className="db-main-menu">
+              <MenuComponent id="mainMenu" cssClass="e-caret-hide db-menu-style" items={menuItems} select={this.menuClick} beforeItemRender={this.beforeItemRender.bind(this)} />
             </div>
             <div className="promotion-text"><img style={{marginRight:'7px', filter: 'brightness(0) invert(1)'}} src="./assets/images/svg/Syncfusion_Logo.svg" />Powered by&nbsp;<a style={{textDecoration: 'none', color:'#fff30f'}} href="https://www.syncfusion.com/react-components/react-diagram?tag=es-freetools-organizational-chart-sample-ft" target="_blank">Syncfusion Diagram Component</a></div>
           </div>
@@ -1154,6 +1280,28 @@ class App extends React.Component {
               <ItemDirective prefixIcon="sf-icon-pan" tooltipText="Pan Tool" cssClass="tb-item-middle" />
             </ItemsDirective>
           </ToolbarComponent>
+            {this.state.isMobileView && (
+              <button
+                type="button"
+                className={`mobile-property-toggle ${this.state.isPropertyPanelOpen ? 'is-active' : ''
+                  }`}
+                onClick={this.togglePropertyPanel}
+                aria-label={
+                  this.state.isPropertyPanelOpen
+                    ? 'Hide properties panel'
+                    : 'Show properties panel'
+                }
+                aria-expanded={this.state.isPropertyPanelOpen}
+                aria-controls="propertyEditorPanel"
+                title={
+                  this.state.isPropertyPanelOpen
+                    ? 'Hide properties'
+                    : 'Show properties'
+                }
+              >
+                <span className="sf-icon-properties" aria-hidden="true" />
+              </button>
+            )}
         </div>
         </div>
       </div>
@@ -1238,11 +1386,11 @@ class App extends React.Component {
             scrollChange={(args) => {
               DiagramClientSideEvents.prototype.scrollChange(args);
             }}
-            created={() => {
-              diagramInstance.fitToPage({ mode: 'Page', region: 'Content' });
-              document.getElementById('zoomSliderText').value = 70 + '%';
-              sliderInstance.value = 70;
-            }}
+              created={() => {
+                document.getElementById('zoomSliderText').value = '70%';
+                sliderInstance.value = 70;
+                this.refreshDiagram();
+              }}
           >
             <Inject services={[
               DataBinding,
@@ -1251,10 +1399,32 @@ class App extends React.Component {
             ]} />
           </DiagramComponent>
         </div>
-        <div className='db-property-editor-container' style={{paddingLeft:'20px'}}>
+          <div
+            id="propertyEditorPanel" className={`db-property-editor-container ${this.state.isMobileView ? 'mobile-property-panel' : ''
+              } ${this.state.isMobileView && this.state.isPropertyPanelOpen
+                ? 'is-open' : ''}`}
+            aria-hidden={this.state.isMobileView && !this.state.isPropertyPanelOpen}
+          >
+          {this.state.isMobileView && (
+            <div className="mobile-property-header">
+              <span>Properties</span>
+
+              <button
+                type="button"
+                className="mobile-property-close"
+                onClick={this.closePropertyPanel}
+                aria-label="Close properties panel"
+                title="Close properties"
+              >
+                <span className="sf-icon-close" aria-hidden="true" />
+              </button>
+            </div>
+          )}
           <div id="generalDiagramContainer" className="db-general-diagram-prop-container">
             <div id='diagramPropertyContainer' className="db-diagram-prop-container">
-              <div className="row db-prop-header-text" id='properties'>
+                <div
+                  className={`row db-prop-header-text ${this.state.isMobileView ? 'desktop-property-title' : ''
+                    }`} id='properties'>
                 Properties
               </div>
               <div className="row property-panel-content" id="appearance">
@@ -1385,6 +1555,10 @@ class App extends React.Component {
             </div>
           </div>
         </div>
+          {this.state.isMobileView && this.state.isPropertyPanelOpen && (
+            <button
+              type="button" className="mobile-property-backdrop" onClick={this.closePropertyPanel} aria-label="Close properties panel"/>
+          )}
         <Footer />
         <div className='uploadDefault'>
             <div className="uploadDefault">
