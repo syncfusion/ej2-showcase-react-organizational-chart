@@ -148,25 +148,205 @@ input, button, select, textarea {
     height: auto;
 }
 .main-content {
+    display: flex;
     margin: 0;
     top: 112px; /* header + menu area */
     bottom: 72px; /* footer height */
     position: absolute;
     width: 100%;
+    overflow: hidden;
 }
 
 .db-diagram-container {
-    width: calc(100% - 350px);
-    float: left;
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
     height: 100%;
 }
 
 .db-property-editor-container {
+    box-sizing: border-box;
+    flex: 0 0 350px;
     width: 350px;
-    float: left;
     height: 100%;
+    padding-left: 20px;
     background: #e3e3e3;
     overflow: auto;
+}
+
+.mobile-property-toggle,
+.mobile-property-close,
+.mobile-property-backdrop {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .main-content {
+        top: 112px;
+        bottom: 72px;
+        display: block;
+        overflow: hidden;
+    }
+
+    .db-diagram-container {
+        width: 100%;
+        height: 100%;
+        float: none;
+    }
+
+    .db-property-editor-container.mobile-property-panel {
+        display: block;
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 1002;
+        width: min(88vw, 350px);
+        height: 100%;
+        padding: 0 12px 20px;
+        overflow-x: hidden;
+        overflow-y: auto;
+        background: #e3e3e3;
+        box-shadow: -4px 0 16px rgba(0, 0, 0, 0.24);
+        transform: translateX(100%);
+        visibility: hidden;
+        pointer-events: none;
+        transition:
+            transform 200ms ease,
+            visibility 200ms ease;
+    }
+
+    .db-property-editor-container.mobile-property-panel.is-open {
+        transform: translateX(0);
+        visibility: visible;
+        pointer-events: auto;
+    }
+
+    .mobile-property-header {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 48px;
+        margin: 0 -12px 8px;
+        padding: 0 8px 0 16px;
+        background: #e3e3e3;
+        border-bottom: 1px solid #cbcbcb;
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .mobile-property-close {
+        display: inline-flex;
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        align-items: center;
+        justify-content: center;
+        background: transparent;
+        border: 0;
+        border-radius: 4px;
+        color: #333;
+        cursor: pointer;
+    }
+
+    .mobile-property-close:hover,
+    .mobile-property-close:focus-visible {
+        background: rgba(0, 0, 0, 0.08);
+    }
+
+    .desktop-property-title {
+        display: none;
+    }
+
+    .mobile-property-backdrop {
+        display: block;
+        position: absolute;
+        inset: 0;
+        z-index: 1001;
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        background: rgba(0, 0, 0, 0.28);
+        border: 0;
+    }
+
+    .mobile-property-toggle {
+        position: absolute;
+        right: 8px;
+        top: 10px;
+        z-index: 10;
+        display: inline-flex;
+        width: 38px;
+        height: 38px;
+        padding: 0;
+        align-items: center;
+        justify-content: center;
+        background: #ffffff;
+        border: 1px solid #bdbdbd;
+        border-radius: 4px;
+        color: #333333;
+        cursor: pointer;
+    }
+
+    .mobile-property-toggle.is-active {
+        background: #0078d4;
+        border-color: #0078d4;
+        color: #ffffff;
+    }
+
+    .mobile-property-toggle:hover,
+    .mobile-property-toggle:focus-visible {
+        border-color: #0078d4;
+        outline: 2px solid rgba(0, 120, 212, 0.25);
+        outline-offset: 1px;
+    }
+
+    .mobile-property-toggle .sf-icon-properties,
+    .mobile-property-close .sf-icon-close {
+        font-size: 16px;
+    }
+
+    .db-property-editor-container .property-panel-content {
+        margin-left: 0;
+    }
+    /* Mobile property-panel control alignment */
+    .mobile-property-panel .image-pattern-style,
+    .mobile-property-panel .image-pattern-style2 {
+        width: calc((100% - 18px) / 3);
+        min-width: 70px;
+    }
+
+    .mobile-property-panel .db-prop-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .mobile-property-panel .db-col-left,
+    .mobile-property-panel .db-col-right,
+    .mobile-property-panel .col-xs-4,
+    .mobile-property-panel .col-xs-6 {
+        box-sizing: border-box;
+        max-width: 100%;
+    }
+
+    .mobile-property-panel #reLayoutBtn {
+        margin-left: 0 !important;
+    }
+
+    .mobile-property-panel #pictureDropdown,
+    .mobile-property-panel #shapeTemplatesDropDown,
+    .mobile-property-panel .db-search-btn {
+        max-width: 100%;
+    }
+
+    .mobile-property-panel #overview-container {
+        width: calc(100% - 24px) !important;
+        right: 12px !important;
+    }
 }
 
 .db-palette-parent {
@@ -510,11 +690,13 @@ input, button, select, textarea {
     margin-left:35px;
 }
 
-.db-menu-container .e-menu-wrapper ul .e-menu-item.e-menu-caret-icon {
-    padding-left: 10px;
-    padding-right: 10px;
+.db-menu-container
+  .e-menu-wrapper
+  > ul
+  > .e-menu-item.e-menu-caret-icon {
+  padding-left: 10px;
+  padding-right: 10px;
 }
-
 /* Menu Bar Customization - End */
 
 /* Toolbar Customization - Start */
