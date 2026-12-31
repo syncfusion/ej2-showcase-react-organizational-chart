@@ -1237,7 +1237,9 @@ class App extends React.Component {
   }
   // Diagram initialization.
   render() {
-    return (<div className='diagrambuilder-container tailwind'>
+    return (<>
+      <h1>React Org Chart Creator</h1>
+      <div className='diagrambuilder-container tailwind'>
       <div className="db-header-navbar">
         <div className="db-header-container">
           <div className="db-diagram-name-container">
@@ -1602,6 +1604,7 @@ class App extends React.Component {
       </div>
       </div>
     </div>
+    </>
     );
   }
 }
